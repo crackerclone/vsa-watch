@@ -1,0 +1,23 @@
+name: VSA Scan
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run VSA scan
+        uses: spaceraccoon/vulnerability-spoiler-alert-action@26011c0a9923dbc8b56a2f6761388b536ff9e088
+        with:
+          api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          repositories: '[{"owner":"vercel","repo":"next.js"},{"owner":"facebook","repo":"react"},{"owner":"remix-run","repo":"remix"},{"owner":"withastro","repo":"astro"},{"owner":"nuxt","repo":"nuxt"},{"owner":"sveltejs","repo":"svelte"},{"owner":"expressjs","repo":"express"},{"owner":"fastify","repo":"fastify"},{"owner":"directus","repo":"directus"},{"owner":"strapi","repo":"strapi"}]'
