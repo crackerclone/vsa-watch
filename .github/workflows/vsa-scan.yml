@@ -16,8 +16,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore VSA state cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .vulnerability-spoiler-state.json
+          key: vsa-state-${{ hashFiles('.github/workflows/vsa-scan.yml') }}
+          restore-keys: |
+            vsa-state-
+
       - name: Run VSA scan
         uses: spaceraccoon/vulnerability-spoiler-alert-action@26011c0a9923dbc8b56a2f6761388b536ff9e088
         with:
           api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           repositories: '[{"owner":"vercel","repo":"next.js"},{"owner":"facebook","repo":"react"},{"owner":"remix-run","repo":"remix"},{"owner":"withastro","repo":"astro"},{"owner":"nuxt","repo":"nuxt"},{"owner":"sveltejs","repo":"svelte"},{"owner":"expressjs","repo":"express"},{"owner":"fastify","repo":"fastify"},{"owner":"directus","repo":"directus"},{"owner":"strapi","repo":"strapi"}]'
+
+      - name: Save VSA state cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .vulnerability-spoiler-state.json
+          key: vsa-state-${{ hashFiles('.github/workflows/vsa-scan.yml') }}
